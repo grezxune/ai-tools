@@ -8,7 +8,7 @@ For anything I read (replies, docs, PR bodies, UI copy): plain words, active voi
 
 ## UI
 
-Build every app's UI from its own component library: styles live only in `src/components/ui/`, screens compose those components with no `className` or `style`, and `/dev/ui` shows every one. The `standards` skill has the full setup.
+Build every app's UI from its own component library: styles live only in `src/components/ui/`, screens compose those components with no `className` or `style`, and `/dev/ui` shows every one. Every app's lint enforces it with the shared `eslint/ui-library.mjs`, which the `sync-rules` skill copies into the repo. The `standards` skill has the full setup.
 
 ## Domains
 
