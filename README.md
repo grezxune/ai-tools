@@ -2,7 +2,7 @@
 
 # ai-tools
 
-The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 550 tokens sit in context when a session starts, and everything else loads when a task needs it.
+The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 660 tokens sit in context when a session starts, and everything else loads when a task needs it.
 
 Install the whole setup, or copy a single skill folder.
 
@@ -12,8 +12,8 @@ An agent pays for every line it loads at startup on every turn, in every repo, w
 
 | Tier | What it holds | Cost at rest |
 |---|---|---|
-| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, UI, and git rules, 18 lines | about 240 tokens |
-| Loaded on demand | Nine skills. The agent sees one description line for each and reads the body when a task matches | about 310 tokens for all nine |
+| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, UI, and git rules, 21 lines | about 290 tokens |
+| Loaded on demand | Ten skills. The agent sees one description line for each and reads the body when a task matches | about 370 tokens for all ten |
 | Loaded when typed | Three skills that run only when you call them, such as `/retro` | none |
 
 Token counts are estimates at four characters per token.
@@ -33,8 +33,9 @@ Two more choices keep it that way:
 
 | Skill | What it does | Loads | Source |
 |---|---|---|---|
-| [`standards`](skills/standards/SKILL.md) | Default stack, code, UI, and security rules for web apps | When a repo has no `AGENTS.md` | Grez Studios |
+| [`standards`](skills/standards/SKILL.md) | Default stack, and the code, UI, and security rules every project carries | When a repo has no `AGENTS.md` | Grez Studios |
 | [`new-project`](skills/new-project/SKILL.md) | Sets up a new repo, or aligns an old one, with its own copy of the rules | On its own | Grez Studios |
+| [`sync-rules`](skills/sync-rules/SKILL.md) | Copies the shared rules into a repo's `AGENTS.md` and keeps every copy current | On its own | Grez Studios |
 | [`prd`](skills/prd/SKILL.md) | PRD template, statuses, and how to build against one | When a repo has no `prds/README.md` | Grez Studios |
 | [`convex`](skills/convex/SKILL.md) | Convex schema, query, mutation, and auth patterns | When a repo has no `docs/convex.md` | Grez Studios |
 | [`design-plan`](skills/design-plan/SKILL.md) | The per-project design plan: `DESIGN.md` plus a `design/` folder | When setting a design direction | Grez Studios |
@@ -76,11 +77,11 @@ To uninstall, delete the four links.
 
 ## Each repo carries its own rules
 
-The global file is short because the working rules live in each project. `new-project` writes them into the repo, so a teammate or a cloud session with none of this installed still follows them.
+The global file is short because the working rules live in each project. A teammate, a client, or a cloud session with none of this installed still follows them, because they sit in the repo's own `AGENTS.md`.
 
 ```
 your-app/
-├── AGENTS.md          stack, code, UI, security, and git rules, under 80 lines
+├── AGENTS.md          the project's own notes, then the shared rules block
 ├── CLAUDE.md          one line: @AGENTS.md
 ├── DESIGN.md          the design plan, 80 lines at most
 ├── design/            assets, references, mockups, decisions.md
@@ -89,7 +90,17 @@ your-app/
 └── CHANGELOG.md
 ```
 
-Each copy is a snapshot the project owns from then on. The skills here stay the source for new projects and the fallback for repos that have no copy yet.
+The shared rules are part files in [`skills/standards/rules/`](skills/standards/rules). [`sync-rules`](skills/sync-rules/SKILL.md) copies the parts a project uses into a marked block of its `AGENTS.md`, word for word:
+
+```bash
+skills/sync-rules/sync.sh --parts "code security git writing next ui prds" ~/code/your-app
+skills/sync-rules/sync.sh ~/code/your-app            # later runs read the parts from the block
+skills/sync-rules/sync.sh --check ~/code/*           # lists every repo whose block is behind
+```
+
+A run rewrites only the block, so a rule changed here reaches every repo on its next sync, and the project's own rules outside the block stay as they are. A project rule wins over a block rule. When a rule leaves the shared set, [`retired.md`](skills/sync-rules/retired.md) lists it, so the sync skill deletes old copies that predate the block.
+
+A project with the `ui` part also gets [`ui-library.mjs`](skills/standards/lint/ui-library.mjs), copied to its `eslint/` folder. Each app's `eslint.config.mjs` spreads `uiLibrary()` from it, so lint fails any screen that styles itself instead of composing the component library. `--check` names every app whose lint doesn't use it.
 
 ### The design plan
 

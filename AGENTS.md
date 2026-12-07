@@ -9,6 +9,7 @@ The rules and skills our coding agents load, shared between Claude Code and Code
 - A skill that only runs by hand sets `disable-model-invocation: true` in its frontmatter, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex.
 - Skills listed in `skills/SOURCES` are vendored and match upstream byte for byte. Change them with `scripts/update-skills.sh`, never by hand. Local rules go in another skill.
 - Skills point at each other by relative path, such as `../prd/SKILL.md`, because the folder is linked into more than one place.
+- `skills/standards/rules/` is the one source for the rules every project carries. When a rule leaves a part, add it to `skills/sync-rules/retired.md` in the same commit.
 - Before writing or editing a skill or a rules file, read `skills/writing-for-agents/SKILL.md`.
 
 ## Code
@@ -25,7 +26,6 @@ The rules and skills our coding agents load, shared between Claude Code and Code
 ## Git
 
 - Conventional Commits: `feat:`, `fix:`, `chore:`, `refactor:`.
-- No AI-assistant attribution in commit messages, PR descriptions, or code comments.
 - Branch as `feature/{name}`. Squash before merging.
 - Update `CHANGELOG.md` for meaningful changes.
 
