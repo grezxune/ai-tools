@@ -6,6 +6,10 @@ A repo's own `AGENTS.md` is its rulebook and wins over this file. Before writing
 
 For anything I read (replies, docs, PR bodies, UI copy): plain words, active voice, one idea per sentence. Periods and commas only, never em dashes. No puffery, no chatbot phrases. Say what a thing does, not how it feels.
 
+## Quality bar
+
+Keep every app at 9 or higher out of 10 in security, reliability, performance, infrastructure, maintainability, and design, in every change and every PRD. When a change would leave an area below 9, tell me before finishing: close security and data-loss gaps the safe way, and ask me about the rest. `rules/quality.md` in the `standards` skill defines the scores.
+
 ## UI
 
 Build every app's UI from its own component library: styles live only in `src/components/ui/`, screens compose those components with no `className` or `style`, and `/dev/ui` shows every one. Every app's lint enforces it with the shared `eslint/ui-library.mjs`, which the `sync-rules` skill copies into the repo. The `standards` skill has the full setup.
@@ -13,6 +17,10 @@ Build every app's UI from its own component library: styles live only in `src/co
 ## Domains
 
 When a project gets a domain, offer to point its nameservers at Vercel so its DNS records are managed through the Vercel API. Ask every time, and keep DNS at the registrar when I say no.
+
+## Where work runs
+
+Work a CI pipeline or a scheduled workflow would do runs where the app already runs: checks in the project's `check` script before each push, deploy steps in the Vercel build command, and scheduled or background work in Convex crons and scheduled functions, or Vercel Cron in an app without Convex. `rules/deploy.md` in the `standards` skill has the details.
 
 ## Git
 

@@ -2,7 +2,7 @@
 
 # ai-tools
 
-The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 660 tokens sit in context when a session starts, and everything else loads when a task needs it.
+The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 940 tokens sit in context when a session starts, and everything else loads when a task needs it.
 
 Install the whole setup, or copy a single skill folder.
 
@@ -12,8 +12,8 @@ An agent pays for every line it loads at startup on every turn, in every repo, w
 
 | Tier | What it holds | Cost at rest |
 |---|---|---|
-| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, UI, and git rules, 21 lines | about 290 tokens |
-| Loaded on demand | Ten skills. The agent sees one description line for each and reads the body when a task matches | about 370 tokens for all ten |
+| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, quality, UI, deploy, and git rules, 29 lines | about 480 tokens |
+| Loaded on demand | Eleven skills. The agent sees one description line for each and reads the body when a task matches | about 460 tokens for all eleven |
 | Loaded when typed | Three skills that run only when you call them, such as `/retro` | none |
 
 Token counts are estimates at four characters per token.
@@ -27,15 +27,16 @@ Two more choices keep it that way:
 
 ### Rules
 
-[`rules/AGENTS.md`](rules/AGENTS.md) is the global file. It says that a repo's own `AGENTS.md` wins, how to write prose a person will read, that every app's UI is built from its own component library, and how to commit.
+[`rules/AGENTS.md`](rules/AGENTS.md) is the global file. It says that a repo's own `AGENTS.md` wins, how to write prose a person will read, that every app holds 9 out of 10 or better on the quality bar, that every app's UI is built from its own component library, where checks, deploys, and scheduled work run, and how to commit.
 
 ### Skills
 
 | Skill | What it does | Loads | Source |
 |---|---|---|---|
 | [`standards`](skills/standards/SKILL.md) | Default stack, and the code, UI, and security rules every project carries | When a repo has no `AGENTS.md` | Grez Studios |
-| [`new-project`](skills/new-project/SKILL.md) | Sets up a new repo, or aligns an old one, with its own copy of the rules | On its own | Grez Studios |
+| [`new-project`](skills/new-project/SKILL.md) | Interviews you about a new app, recommends a stack and layout for its use cases, and sets up the repo with its own copy of the rules | On its own | Grez Studios |
 | [`sync-rules`](skills/sync-rules/SKILL.md) | Copies the shared rules into a repo's `AGENTS.md` and keeps every copy current | On its own | Grez Studios |
+| [`audit`](skills/audit/SKILL.md) | Scores an app 1 to 10 in six areas with evidence, then fixes or asks about every area below 9 | On its own | Grez Studios |
 | [`prd`](skills/prd/SKILL.md) | PRD template, statuses, and how to build against one | When a repo has no `prds/README.md` | Grez Studios |
 | [`convex`](skills/convex/SKILL.md) | Convex schema, query, mutation, and auth patterns | When a repo has no `docs/convex.md` | Grez Studios |
 | [`design-plan`](skills/design-plan/SKILL.md) | The per-project design plan: `DESIGN.md` plus a `design/` folder | When setting a design direction | Grez Studios |
@@ -93,7 +94,7 @@ your-app/
 The shared rules are part files in [`skills/standards/rules/`](skills/standards/rules). [`sync-rules`](skills/sync-rules/SKILL.md) copies the parts a project uses into a marked block of its `AGENTS.md`, word for word:
 
 ```bash
-skills/sync-rules/sync.sh --parts "code security git writing next ui prds" ~/code/your-app
+skills/sync-rules/sync.sh --parts "quality code security git writing next ui deploy prds" ~/code/your-app
 skills/sync-rules/sync.sh ~/code/your-app            # later runs read the parts from the block
 skills/sync-rules/sync.sh --check ~/code/*           # lists every repo whose block is behind
 ```
@@ -101,6 +102,17 @@ skills/sync-rules/sync.sh --check ~/code/*           # lists every repo whose bl
 A run rewrites only the block, so a rule changed here reaches every repo on its next sync, and the project's own rules outside the block stay as they are. A project rule wins over a block rule. When a rule leaves the shared set, [`retired.md`](skills/sync-rules/retired.md) lists it, so the sync skill deletes old copies that predate the block.
 
 A project with the `ui` part also gets [`ui-library.mjs`](skills/standards/lint/ui-library.mjs), copied to its `eslint/` folder. Each app's `eslint.config.mjs` spreads `uiLibrary()` from it, so lint fails any screen that styles itself instead of composing the component library. `--check` names every app whose lint doesn't use it.
+
+### The quality bar
+
+Every app scores 9 or higher out of 10 in six areas: security, reliability, performance, infrastructure, maintainability, and design. [`quality.md`](skills/standards/rules/quality.md) defines the scores, and the sync puts it in every project's block, so every agent in the repo holds the bar on each change and each PRD.
+
+- An area's score comes from its worst open finding, so 9 means nothing worse than low is open. Two audits of the same commit give the same score.
+- The overall score is the lowest area, never an average.
+- A check nobody can verify counts as medium until someone does.
+- An accepted finding goes in the repo's `audits/accepted.md` with a reason and a review date, and stops counting until that date.
+
+The [`audit`](skills/audit/SKILL.md) skill scores a whole app, or one branch before its PR. [`collect.sh`](skills/audit/collect.sh) runs the mechanical checks (typecheck, lint, tests, build, `bun audit`, knip, gitleaks, the rules sync, headers, and Lighthouse), and a rubric per area lists the checks an agent makes by reading the code and the live services.
 
 ### The design plan
 
