@@ -21,6 +21,7 @@ The rules and skills our coding agents load, shared between Claude Code and Code
 ## Security
 
 - This repo is public. Keep secrets, tokens, client names, and machine-specific paths out of every file.
+- Other tools install skills into `skills/` through the home-directory link, such as the AWS Agent Toolkit's. An untracked skill folder we didn't write goes in `.gitignore`, never in a commit.
 - After `scripts/update-skills.sh`, read `git diff skills` before committing. A skill is instructions an agent will follow.
 
 ## Git

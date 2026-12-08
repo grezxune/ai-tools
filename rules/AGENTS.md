@@ -14,9 +14,17 @@ Keep every app at 9 or higher out of 10 in security, reliability, performance, i
 
 Build every app's UI from its own component library: styles live only in `src/components/ui/`, screens compose those components with no `className` or `style`, and `/dev/ui` shows every one. Every app's lint enforces it with the shared `eslint/ui-library.mjs`, which the `sync-rules` skill copies into the repo. The `standards` skill has the full setup.
 
+`/dev/ui` is each component's spec. A change to a component updates its demo in the same commit, so the demo shows every state the component has and its label says what each one does. The design doc (`DESIGN.md`, or `UxStyle.md` in an older repo) sets the direction and the tokens and names each component, and leaves how a component behaves to its demo.
+
+Every app ships a light and a dark theme and follows the device's setting until the user picks one.
+
 ## Domains
 
 When a project gets a domain, offer to point its nameservers at Vercel so its DNS records are managed through the Vercel API. Ask every time, and keep DNS at the registrar when I say no.
+
+## AWS
+
+Change AWS only through the `aws-kit` skill and CLI. AWS's own skills and MCP server are for docs and reading.
 
 ## Where work runs
 
