@@ -2,7 +2,7 @@
 
 # ai-tools
 
-The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 940 tokens sit in context when a session starts, and everything else loads when a task needs it.
+The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 1,080 tokens sit in context when a session starts, and everything else loads when a task needs it.
 
 Install the whole setup, or copy a single skill folder.
 
@@ -12,7 +12,7 @@ An agent pays for every line it loads at startup on every turn, in every repo, w
 
 | Tier | What it holds | Cost at rest |
 |---|---|---|
-| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, quality, UI, deploy, and git rules, 29 lines | about 480 tokens |
+| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, quality, UI, domain, AWS, deploy, and git rules, 37 lines | about 620 tokens |
 | Loaded on demand | Eleven skills. The agent sees one description line for each and reads the body when a task matches | about 460 tokens for all eleven |
 | Loaded when typed | Three skills that run only when you call them, such as `/retro` | none |
 
@@ -27,7 +27,16 @@ Two more choices keep it that way:
 
 ### Rules
 
-[`rules/AGENTS.md`](rules/AGENTS.md) is the global file. It says that a repo's own `AGENTS.md` wins, how to write prose a person will read, that every app holds 9 out of 10 or better on the quality bar, that every app's UI is built from its own component library, where checks, deploys, and scheduled work run, and how to commit.
+[`rules/AGENTS.md`](rules/AGENTS.md) is the global file. It says:
+
+- A repo's own `AGENTS.md` wins.
+- How to write prose a person will read.
+- Every app holds 9 out of 10 or better on the quality bar.
+- Every app's UI is built from its own component library, `/dev/ui` is each component's spec, and every app ships a light and a dark theme.
+- A new domain gets an offer to move its DNS to Vercel.
+- AWS changes go through `aws-kit`. AWS's own skills and MCP server are for reading.
+- Where checks, deploys, and scheduled work run.
+- How to commit.
 
 ### Skills
 
@@ -73,6 +82,8 @@ The script is safe to re-run. If a real file or folder already sits at one of th
 ```bash
 cp -R ~/ai-tools/skills/prd ~/.claude/skills/
 ```
+
+Tools that install agent skills into `~/.claude/skills`, such as the AWS Agent Toolkit and the Sentry CLI, write them into this clone's `skills/` through the link. `.gitignore` keeps them out of commits.
 
 To uninstall, delete the four links.
 

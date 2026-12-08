@@ -4,3 +4,16 @@
 .env
 .env.*
 .claude/settings.local.json
+
+# Skills other tools install on this machine. They reach skills/ through the
+# ~/.claude/skills link and stay out of this repo. aws-kit is ours.
+# AWS Agent Toolkit (`aws agent-toolkit`):
+skills/.aws-cli-skills.lock
+skills/aws-*/
+!skills/aws-kit/
+skills/amazon-bedrock/
+skills/launch-with-aws/
+skills/ocr-document-processing-skill/
+skills/signing-in-to-aws/
+# Sentry CLI:
+skills/sentry-cli/
