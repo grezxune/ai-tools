@@ -35,3 +35,4 @@ Work a CI pipeline or a scheduled workflow would do runs where the app already r
 - Conventional Commits: `feat:`, `fix:`, `chore:`, `refactor:`.
 - Branch as `feature/{name}` unless the repo says otherwise. Squash before merging.
 - Update `CHANGELOG.md` for meaningful changes.
+- When a branch merges, delete it on origin and locally, and remove its worktree with `git worktree remove`, so merged work leaves nothing on disk. Git refuses to remove a worktree with uncommitted work. Tell me about it instead of forcing it.

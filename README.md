@@ -2,7 +2,7 @@
 
 # ai-tools
 
-The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 1,080 tokens sit in context when a session starts, and everything else loads when a task needs it.
+The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 1,140 tokens sit in context when a session starts, and everything else loads when a task needs it.
 
 Install the whole setup, or copy a single skill folder.
 
@@ -12,7 +12,7 @@ An agent pays for every line it loads at startup on every turn, in every repo, w
 
 | Tier | What it holds | Cost at rest |
 |---|---|---|
-| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, quality, UI, domain, AWS, deploy, and git rules, 37 lines | about 620 tokens |
+| Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, quality, UI, domain, AWS, deploy, and git rules, 38 lines | about 680 tokens |
 | Loaded on demand | Eleven skills. The agent sees one description line for each and reads the body when a task matches | about 460 tokens for all eleven |
 | Loaded when typed | Three skills that run only when you call them, such as `/retro` | none |
 
@@ -36,7 +36,7 @@ Two more choices keep it that way:
 - A new domain gets an offer to move its DNS to Vercel.
 - AWS changes go through `aws-kit`. AWS's own skills and MCP server are for reading.
 - Where checks, deploys, and scheduled work run.
-- How to commit.
+- How to commit, and to delete a merged branch and its worktree.
 
 ### Skills
 
