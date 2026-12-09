@@ -107,7 +107,7 @@ The shared rules are part files in [`skills/standards/rules/`](skills/standards/
 ```bash
 skills/sync-rules/sync.sh --parts "quality code security git writing next ui deploy prds" ~/code/your-app
 skills/sync-rules/sync.sh ~/code/your-app            # later runs read the parts from the block
-skills/sync-rules/sync.sh --check ~/code/*           # lists every repo whose block is behind
+skills/sync-rules/sync.sh --check ~/code/grez-studios/*/*   # lists every repo whose block is behind
 ```
 
 A run rewrites only the block, so a rule changed here reaches every repo on its next sync, and the project's own rules outside the block stay as they are. A project rule wins over a block rule. When a rule leaves the shared set, [`retired.md`](skills/sync-rules/retired.md) lists it, so the sync skill deletes old copies that predate the block.
