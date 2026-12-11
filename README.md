@@ -68,7 +68,7 @@ git clone https://github.com/grezxune/ai-tools.git ~/ai-tools
 ~/ai-tools/scripts/install.sh
 ```
 
-`install.sh` makes four symlinks, so an edit in the clone takes effect in the next session:
+`install.sh` makes five symlinks, so an edit in the clone takes effect in the next session:
 
 | Link | Points to | Read by |
 |---|---|---|
@@ -76,6 +76,7 @@ git clone https://github.com/grezxune/ai-tools.git ~/ai-tools
 | `~/.codex/AGENTS.md` | `rules/AGENTS.md` | Codex |
 | `~/.claude/skills` | `skills/` | Claude Code |
 | `~/.agents/skills` | `skills/` | Codex |
+| `~/.local/bin/ai-tools` | `bin/ai-tools` | your shell |
 
 The script is safe to re-run. If a real file or folder already sits at one of those paths, it is moved to `<name>.bak.<timestamp>` first. That means an existing skills folder is set aside, not merged. To keep your own skills, copy single folders instead:
 
@@ -85,7 +86,7 @@ cp -R ~/ai-tools/skills/prd ~/.claude/skills/
 
 Tools that install agent skills into `~/.claude/skills`, such as the AWS Agent Toolkit and the Sentry CLI, write them into this clone's `skills/` through the link. `.gitignore` keeps them out of commits.
 
-To uninstall, delete the four links.
+To uninstall, delete the five links.
 
 ## Each repo carries its own rules
 
@@ -110,9 +111,28 @@ skills/sync-rules/sync.sh ~/code/your-app            # later runs read the parts
 skills/sync-rules/sync.sh --check ~/code/grez-studios/*/*   # lists every repo whose block is behind
 ```
 
-A run rewrites only the block, so a rule changed here reaches every repo on its next sync, and the project's own rules outside the block stay as they are. A project rule wins over a block rule. When a rule leaves the shared set, [`retired.md`](skills/sync-rules/retired.md) lists it, so the sync skill deletes old copies that predate the block.
+The block's marker carries the rules version from [`VERSION`](VERSION), such as `<!-- BEGIN:ai-tools-rules v1.0.0 quality code ... -->`, so every project shows which rules it has. A run rewrites only the block, so a rule changed here reaches every repo on its next sync, and the project's own rules outside the block stay as they are. A project rule wins over a block rule. When a rule leaves the shared set, [`retired.md`](skills/sync-rules/retired.md) lists it, so the sync skill deletes old copies that predate the block.
 
 A project with the `ui` part also gets [`ui-library.mjs`](skills/standards/lint/ui-library.mjs), copied to its `eslint/` folder. Each app's `eslint.config.mjs` spreads `uiLibrary()` from it, so lint fails any screen that styles itself instead of composing the component library. `--check` names every app whose lint doesn't use it.
+
+### Keeping every repo current
+
+A repo synced once and then forgotten drifts behind. The `ai-tools` command keeps a registry of every project that carries the rules, in `~/.config/ai-tools`, outside this repo, and checks each one against the current version:
+
+```bash
+ai-tools discover ~/code --add     # track every repo with the block, here or on a sync branch
+ai-tools status --prs              # each project's version, open sync pull request, and last check
+ai-tools sync --all --pr           # bring every project current through a pull request
+ai-tools audit --all               # check each project against the rules it carries
+```
+
+`sync --pr` never touches a project's checkout. It works in a temporary worktree off the remote, commits to the open sync pull request's branch or a new `feature/shared-rules`, pushes, and opens the pull request when none is open, then removes the worktree. `audit` runs [`conform.sh`](skills/audit/conform.sh), the static check of each rule a project carries, in seconds per repo. `audit --deep` also runs the full audit skill through Claude Code, read-only, and saves its report outside the repo.
+
+When the shared rules change, bump `VERSION` in the same commit. `ai-tools version` warns when the rules changed after the last bump, and `ai-tools status --behind` lists every project that needs a sync.
+
+### Authorization
+
+Apps where people hold roles carry the `authorization` part. Code checks a named permission from one catalog, never a role. Every public function goes through gateway builders that declare the action it needs, and a matrix test calls every function as each role. [`skills/convex/authorization.md`](skills/convex/authorization.md) is the reference build in Convex.
 
 ### The quality bar
 
@@ -167,6 +187,9 @@ policy:
 rules/AGENTS.md            global rules, linked as CLAUDE.md and AGENTS.md
 skills/                    one folder per skill
 skills/SOURCES             upstream repo, path, and pin for each vendored skill
+VERSION                    the shared rules version every synced block names
+bin/ai-tools               tracks projects, syncs them by pull request, and audits them
+cli/                       the ai-tools commands
 scripts/install.sh         links everything into your home directory
 scripts/update-skills.sh   re-pulls the vendored skills
 licenses/                  license texts for the vendored skills

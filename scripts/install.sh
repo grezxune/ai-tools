@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Link the rules and skills in this repo into $HOME for Claude Code and Codex.
+# Link the rules and skills in this repo into $HOME for Claude Code and Codex,
+# and the ai-tools command into ~/.local/bin.
 # Safe to re-run. A real file or directory at a destination is moved to
 # <dest>.bak.<timestamp> before the link is made.
 set -euo pipefail
@@ -12,6 +13,7 @@ LINKS=(
   "rules/AGENTS.md:$HOME/.codex/AGENTS.md"
   "skills:$HOME/.claude/skills"
   "skills:$HOME/.agents/skills"
+  "bin/ai-tools:$HOME/.local/bin/ai-tools"
 )
 
 link() {
