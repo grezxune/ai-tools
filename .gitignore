@@ -17,3 +17,7 @@ skills/ocr-document-processing-skill/
 skills/signing-in-to-aws/
 # Sentry CLI:
 skills/sentry-cli/
+# The Yab browser:
+skills/yab-browser/
+# A plugin's synced skills:
+skills/synced/

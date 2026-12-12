@@ -10,11 +10,13 @@ The rules and skills our coding agents load, shared between Claude Code and Code
 - Skills listed in `skills/SOURCES` are vendored and match upstream byte for byte. Change them with `scripts/update-skills.sh`, never by hand. Local rules go in another skill.
 - Skills point at each other by relative path, such as `../prd/SKILL.md`, because the folder is linked into more than one place.
 - `skills/standards/rules/` is the one source for the rules every project carries. When a rule leaves a part, add it to `skills/sync-rules/retired.md` in the same commit.
+- A change to `skills/standards/rules/` or `skills/standards/lint/` bumps `VERSION` in the same commit, minor for a new part or rule and patch for a wording fix, with a `CHANGELOG.md` heading for the new version. `bin/ai-tools version` warns when the bump is missing.
 - Before writing or editing a skill or a rules file, read `skills/writing-for-agents/SKILL.md`.
 
 ## Code
 
 - Scripts are bash, start with `set -euo pipefail`, and are safe to re-run.
+- Scripts run on the bash 3.2 that ships with macOS: no `mapfile`, no associative arrays, `${arr[@]+"${arr[@]}"}` for an array that may be empty, and no quote characters inside `${...}` within double quotes.
 - After changing a script, run `bash -n` on it, then run it once.
 - When a skill is added, removed, or changes how it loads, update the tables in `README.md`.
 
