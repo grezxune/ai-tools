@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The README banner shows the current GS mark and wordmark, the ones the brand package has carried since 2026-12-11.
 - The Grez Studios standards moved to [grez-standards](https://github.com/grezxune/grez-standards), with their history: the `standards`, `new-project`, `sync-rules`, `audit`, `prd`, `convex`, `design-plan`, `install-banner`, and `setup-hosting` skills, the shared rules and their `VERSION`, and the `ai-tools` command, now `grez`. The version headings below this entry are versions of those rules, which continue there. This repo keeps how agents behave: the global rules, the vendored skills, and the install.
 - The global rules drop the UI, domain, and where-work-runs sections, which the shared rules carry. The quality bar and git sections point at the `standards` skill, and the domain rule moved into the `deploy` part. The file went from 38 lines to 20.
 - `scripts/install.sh` makes `~/.claude/skills` a real folder and links each skill into it, so skills from other repos and tools sit beside them. The first run moves the skills other tools had installed into this repo's `skills/` out to `~/.claude/skills`, and removes the old `ai-tools` command link. `~/.agents/skills` links to `~/.claude/skills`, so Codex reads the same folder.
