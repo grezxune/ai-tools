@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The global rules tell an agent to run `grez here` before its first change in a repo that carries the `grez-standards` block. `scripts/install.sh` adds a session start hook to Claude Code and Codex that runs `grez here --hook`, so a session that starts in such a repo begins with what to update. A new rules version then reaches each project when someone works in it, with no pull request in every repo.
 - The README banner shows the current GS mark and wordmark, the ones the brand package has carried since 2026-12-11.
 - The Grez Studios standards moved to [grez-standards](https://github.com/grezxune/grez-standards), with their history: the `standards`, `new-project`, `sync-rules`, `audit`, `prd`, `convex`, `design-plan`, `install-banner`, and `setup-hosting` skills, the shared rules and their `VERSION`, and the `ai-tools` command, now `grez`. The version headings below this entry are versions of those rules, which continue there. This repo keeps how agents behave: the global rules, the vendored skills, and the install.
 - The global rules drop the UI, domain, and where-work-runs sections, which the shared rules carry. The quality bar and git sections point at the `standards` skill, and the domain rule moved into the `deploy` part. The file went from 38 lines to 20.
