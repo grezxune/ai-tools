@@ -2,7 +2,7 @@
 
 # ai-tools
 
-The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 1,140 tokens sit in context when a session starts, and everything else loads when a task needs it.
+The rules and skills our coding agents load at Grez Studios. One set of files serves both Claude Code and Codex, and it is built to stay small: about 1,180 tokens sit in context when a session starts, and everything else loads when a task needs it.
 
 Install the whole setup, or copy a single skill folder.
 
@@ -13,7 +13,7 @@ An agent pays for every line it loads at startup on every turn, in every repo, w
 | Tier | What it holds | Cost at rest |
 |---|---|---|
 | Always loaded | [`rules/AGENTS.md`](rules/AGENTS.md): writing, quality, UI, domain, AWS, deploy, and git rules, 38 lines | about 680 tokens |
-| Loaded on demand | Eleven skills. The agent sees one description line for each and reads the body when a task matches | about 460 tokens for all eleven |
+| Loaded on demand | Twelve skills. The agent sees one description line for each and reads the body when a task matches | about 500 tokens for all twelve |
 | Loaded when typed | Three skills that run only when you call them, such as `/retro` | none |
 
 Token counts are estimates at four characters per token.
@@ -48,6 +48,7 @@ Two more choices keep it that way:
 | [`audit`](skills/audit/SKILL.md) | Scores an app 1 to 10 in six areas with evidence, then fixes or asks about every area below 9 | On its own | Grez Studios |
 | [`prd`](skills/prd/SKILL.md) | PRD template, statuses, and how to build against one | When a repo has no `prds/README.md` | Grez Studios |
 | [`convex`](skills/convex/SKILL.md) | Convex schema, query, mutation, and auth patterns | When a repo has no `docs/convex.md` | Grez Studios |
+| [`install-banner`](skills/install-banner/SKILL.md) | The install banner pattern for web apps, with a reference build to copy | On its own | Grez Studios |
 | [`design-plan`](skills/design-plan/SKILL.md) | The per-project design plan: `DESIGN.md` plus a `design/` folder | When setting a design direction | Grez Studios |
 | [`setup-hosting`](skills/setup-hosting/SKILL.md) | GitHub repo, Vercel project, environment variables, production deploy | `/setup-hosting` | Grez Studios |
 | [`pr`](skills/pr/SKILL.md) | Writes a PR body that is fast to review | On its own | [mattpocock/skills](https://github.com/mattpocock/skills) |
@@ -133,6 +134,10 @@ When the shared rules change, bump `VERSION` in the same commit. `ai-tools versi
 ### Authorization
 
 Apps where people hold roles carry the `authorization` part. Code checks a named permission from one catalog, never a role. Every public function goes through gateway builders that declare the action it needs, and a matrix test calls every function as each role. [`skills/convex/authorization.md`](skills/convex/authorization.md) is the reference build in Convex.
+
+### Install banner
+
+Apps that offer to install themselves on the home screen carry the `install` part. It sets when the banner shows, how it backs off, and what the manifest holds, so every app asks the same way. The [`install-banner`](skills/install-banner/SKILL.md) skill is the reference build, and `conform.sh` checks the manifest, the iOS icon, and the captured install event.
 
 ### The quality bar
 
