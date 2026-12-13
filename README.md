@@ -65,6 +65,8 @@ git clone https://github.com/grezxune/ai-tools.git ~/ai-tools
 | `~/.claude/skills/<skill>` | `skills/<skill>` | Claude Code |
 | `~/.agents/skills` | `~/.claude/skills` | Codex |
 
+It also adds a session start hook to `~/.claude/settings.json` and `~/.codex/hooks.json`, once, with `jq`. The hook runs `grez here --hook` from [grez-standards](https://github.com/grezxune/grez-standards) in the folder a session starts in. When that repo's branch is behind its upstream, or its shared rules are behind the current ones, the agent starts with a note to update it. Without `grez`, the hook does nothing.
+
 `~/.claude/skills` is a real folder. Each skill is linked into it on its own, so skills from [grez-standards](https://github.com/grezxune/grez-standards), from other repos, and from tools such as the AWS Agent Toolkit and the Sentry CLI sit beside them. Codex reads the same folder through the `~/.agents/skills` link.
 
 The script is safe to re-run. If a real file or folder already sits at one of those paths, it is moved to `<name>.bak.<timestamp>` first. A link it made for a skill this repo no longer has is removed. To copy one skill instead:

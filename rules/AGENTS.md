@@ -1,6 +1,6 @@
 # Global rules
 
-A repo's own `AGENTS.md` is its rulebook and wins over this file. Before writing app code in a repo that has none, load the `standards` skill, which holds how Grez Studios builds apps.
+A repo's own `AGENTS.md` is its rulebook and wins over this file. Before writing app code in a repo that has none, load the `standards` skill, which holds how Grez Studios builds apps. When that file has a `grez-standards` block, run `grez here` in the repo before your first change there, and do what it prints.
 
 ## Writing
 

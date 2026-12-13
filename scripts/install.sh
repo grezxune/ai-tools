@@ -9,6 +9,10 @@
 # ~/.claude/skills is a real folder, so skills from several repos and tools sit
 # in it side by side, each linked or installed on its own. ~/.agents/skills
 # links to it, so Codex reads the same folder.
+#
+# It also adds a session start hook to Claude Code and Codex that runs
+# `grez here --hook` from grez-standards in the folder a session starts in.
+# The hook prints nothing where grez isn't installed or the repo is current.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -44,8 +48,36 @@ link() {
   echo "linked  $dest -> $source"
 }
 
+# Adds the grez here hook to a JSON hooks file once, keeping every other
+# setting and the file's mode.
+HOOK_COMMAND='"$HOME/.local/bin/grez" here --hook 2>/dev/null || true'
+add_session_hook() {
+  local file="$1" tmp
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "skip    $file hook (jq is not installed)"
+    return
+  fi
+  mkdir -p "$(dirname "$file")"
+  [ -s "$file" ] || echo '{}' > "$file"
+  if ! jq empty "$file" >/dev/null 2>&1; then
+    echo "skip    $file hook (not valid JSON)"
+    return
+  fi
+  if jq -e --arg c "$HOOK_COMMAND" '[.hooks.SessionStart[]?.hooks[]?.command] | index($c) != null' "$file" >/dev/null; then
+    echo "ok      $file (grez here hook)"
+    return
+  fi
+  tmp="$(mktemp)"
+  jq --arg c "$HOOK_COMMAND" '.hooks.SessionStart = ((.hooks.SessionStart // []) + [{matcher: "startup", hooks: [{type: "command", command: $c, timeout: 20}]}])' "$file" > "$tmp"
+  cat "$tmp" > "$file"
+  rm -f "$tmp"
+  echo "hook    $file (grez here)"
+}
+
 link "$REPO/rules/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$REPO/rules/AGENTS.md" "$HOME/.codex/AGENTS.md"
+add_session_hook "$HOME/.claude/settings.json"
+add_session_hook "$HOME/.codex/hooks.json"
 
 # Before 2026-12-12, ~/.claude/skills was a link to this repo's skills/ folder,
 # so other tools installed their skills in here. Make it a real folder and move
