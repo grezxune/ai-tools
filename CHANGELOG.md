@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- The audit's JavaScript budget depends on the kind of page. An app page gets 365 kB and counts as high past 650 kB. A content page keeps 200 kB and counts as high past 365 kB. The numbers follow the 75th-percentile baseline in "The Performance Inequality Gap, 2024". The old 200 kB budget for every route failed every signed-in page of a Next.js app with React and Convex, which start near 160 kB before their own code.
+- The Grez Studios standards moved to [grez-standards](https://github.com/grezxune/grez-standards), with their history: the `standards`, `new-project`, `sync-rules`, `audit`, `prd`, `convex`, `design-plan`, `install-banner`, and `setup-hosting` skills, the shared rules and their `VERSION`, and the `ai-tools` command, now `grez`. The version headings below this entry are versions of those rules, which continue there. This repo keeps how agents behave: the global rules, the vendored skills, and the install.
+- The global rules drop the UI, domain, and where-work-runs sections, which the shared rules carry. The quality bar and git sections point at the `standards` skill, and the domain rule moved into the `deploy` part. The file went from 38 lines to 20.
+- `scripts/install.sh` makes `~/.claude/skills` a real folder and links each skill into it, so skills from other repos and tools sit beside them. The first run moves the skills other tools had installed into this repo's `skills/` out to `~/.claude/skills`, and removes the old `ai-tools` command link. `~/.agents/skills` links to `~/.claude/skills`, so Codex reads the same folder.
+- `.gitignore` no longer lists other tools' skills, since they no longer land here.
 
 ## 1.1.0 (2026-12-12)
 
