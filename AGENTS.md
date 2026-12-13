@@ -1,16 +1,15 @@
 # ai-tools
 
-The rules and skills our coding agents load, shared between Claude Code and Codex. `scripts/install.sh` links them into the home directory, so an edit here changes every later session on that machine.
+How our coding agents behave: the global rules and the skills they load, shared between Claude Code and Codex. `scripts/install.sh` links them into the home directory, so an edit here changes every later session on that machine.
 
 ## Project notes
 
+- A rule belongs here when it is about how an agent works: how it writes to me, which tools it uses, what it checks before finishing. A rule a developer on a Grez Studios app would follow without an agent belongs in [grez-standards](https://github.com/grezxune/grez-standards), with the stack, the shared rules every project carries, and the skills that apply them.
 - `rules/AGENTS.md` loads in every session. Each line costs context on every turn, so a rule goes there only when it applies in every repo.
 - A skill's `description` also loads in every session. Write what the skill is, then the cases that should trigger it, and nothing else.
 - A skill that only runs by hand sets `disable-model-invocation: true` in its frontmatter, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex.
 - Skills listed in `skills/SOURCES` are vendored and match upstream byte for byte. Change them with `scripts/update-skills.sh`, never by hand. Local rules go in another skill.
-- Skills point at each other by relative path, such as `../prd/SKILL.md`, because the folder is linked into more than one place.
-- `skills/standards/rules/` is the one source for the rules every project carries. When a rule leaves a part, add it to `skills/sync-rules/retired.md` in the same commit.
-- A change to `skills/standards/rules/` or `skills/standards/lint/` bumps `VERSION` in the same commit, minor for a new part or rule and patch for a wording fix, with a `CHANGELOG.md` heading for the new version. `bin/ai-tools version` warns when the bump is missing.
+- A skill names a skill from another repo, such as `standards`, and never links it by path. Each skill folder is linked into `~/.claude/skills` on its own.
 - Before writing or editing a skill or a rules file, read `skills/writing-for-agents/SKILL.md`.
 
 ## Code
@@ -23,7 +22,7 @@ The rules and skills our coding agents load, shared between Claude Code and Code
 ## Security
 
 - This repo is public. Keep secrets, tokens, client names, and machine-specific paths out of every file.
-- Other tools install skills into `skills/` through the home-directory link, such as the AWS Agent Toolkit's. An untracked skill folder we didn't write goes in `.gitignore`, never in a commit.
+- Other tools, such as the AWS Agent Toolkit, install their skills into `~/.claude/skills`, a real folder outside this repo. An untracked skill folder that shows up in `skills/` anyway never goes in a commit.
 - After `scripts/update-skills.sh`, read `git diff skills` before committing. A skill is instructions an agent will follow.
 
 ## Git
